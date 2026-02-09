@@ -29,6 +29,21 @@ class TimerManager: ObservableObject {
         return String(format: "%d:%02d", minutes, seconds)
     }
 
+    var formattedCountdown: String {
+        if isOvertime {
+            let over = elapsedSeconds - pomodoroLimit
+            let minutes = over / 60
+            let seconds = over % 60
+            return String(format: "+%d:%02d", minutes, seconds)
+        } else {
+            let remaining = pomodoroLimit - elapsedSeconds
+            let minutes = remaining / 60
+            let seconds = remaining % 60
+            return String(format: "%d:%02d", minutes, seconds)
+        }
+    }
+
+
     func startSession(sessionNumber: Int) {
         state = .running
         elapsedSeconds = 0

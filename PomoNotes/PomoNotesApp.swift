@@ -7,25 +7,21 @@ struct PomoNotesApp: App {
     @StateObject private var sessionStore = SessionStore()
     @StateObject private var windowManager = WindowManager()
 
+    var menuBarTitle: String {
+        if timerManager.state == .idle {
+            return "🍅"
+        }
+        let pauseStr = timerManager.state == .paused ? " ⏸" : ""
+        return "🍅 \(timerManager.formattedCountdown)\(pauseStr)"
+    }
+
     var body: some Scene {
-        MenuBarExtra(content: {
+        MenuBarExtra(menuBarTitle, content: {
             MenuBarView(
                 timerManager: timerManager,
                 sessionStore: sessionStore,
                 windowManager: windowManager
             )
-        }, label: {
-            HStack(spacing: 4) {
-                Text("🍅")
-                if timerManager.state != .idle {
-                    Text(timerManager.formattedTime)
-                        .monospacedDigit()
-                        .foregroundColor(timerManager.isOvertime ? .red : (timerManager.state == .paused ? .secondary : .primary))
-                    if timerManager.state == .paused {
-                        Text("⏸")
-                    }
-                }
-            }
         })
         .menuBarExtraStyle(.window)
     }
