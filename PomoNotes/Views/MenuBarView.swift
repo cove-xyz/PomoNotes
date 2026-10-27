@@ -7,6 +7,9 @@ struct MenuBarView: View {
     @ObservedObject var windowManager: WindowManager
     @Environment(\.dismiss) private var dismiss
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
+    @State private var showLogSession = false
+    @State private var logMinutes = ""
+    @State private var logNotes = ""
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -79,6 +82,39 @@ struct MenuBarView: View {
                 .buttonStyle(.plain)
                 .padding(.horizontal, 12)
                 .padding(.vertical, 6)
+
+                // Log Session button / inline form
+                if showLogSession {
+                    VStack(alignment: .leading, spacing: 6) {
+                        TextField("Minutes", text: $logMinutes)
+                            .textFieldStyle(.roundedBorder)
+                        TextField("Notes (optional)", text: $logNotes)
+                            .textFieldStyle(.roundedBorder)
+                        HStack {
+                            Button("Save") {
+                                saveLoggedSession()
+                            }
+                            .disabled(Int(logMinutes) == nil || Int(logMinutes)! <= 0)
+                            Button("Cancel") {
+                                showLogSession = false
+                                logMinutes = ""
+                                logNotes = ""
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                } else {
+                    Button(action: {
+                        showLogSession = true
+                    }) {
+                        Text("Log Session")
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 6)
+                }
             }
 
             // View This Week's Notes
@@ -142,6 +178,29 @@ struct MenuBarView: View {
         }
         .padding(.vertical, 8)
         .frame(width: 200)
+    }
+
+    private func saveLoggedSession() {
+        guard let minutes = Int(logMinutes), minutes > 0 else { return }
+
+        let now = Date()
+        let durationSeconds = minutes * 60
+        let startTime = now.addingTimeInterval(TimeInterval(-durationSeconds))
+        let sessionNumber = sessionStore.getSessionCountForToday() + 1
+
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        let dateString = formatter.string(from: now)
+
+        var session = Session(date: dateString, sessionNumber: sessionNumber, startTime: startTime, notes: logNotes)
+        session.endTime = now
+        session.durationSeconds = durationSeconds
+
+        sessionStore.addSession(session)
+
+        showLogSession = false
+        logMinutes = ""
+        logNotes = ""
     }
 
     private func startNewSession() {
