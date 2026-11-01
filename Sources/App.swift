@@ -40,7 +40,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
-        popover.contentViewController = NSHostingController(rootView: PopoverView(store: store, clock: clock, openWeek: { [weak self] in self?.showWeek() }))
+        let host = NSHostingController(rootView: PopoverView(store: store, clock: clock, openWeek: { [weak self] in self?.showWeek() }))
+        // Let the popover follow SwiftUI's size, so it stays anchored under the menu bar as content changes.
+        host.sizingOptions = [.preferredContentSize]
+        popover.contentViewController = host
 
         store.$active.sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &bag)
         store.$focusMinutes.sink { [weak self] _ in DispatchQueue.main.async { self?.render() } }.store(in: &bag)
@@ -62,6 +65,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
         }
         // A session restored after a quit or restart comes back paused — show it.
         if store.active?.pausedAutomatically == true { showPopover() }
+        if UserDefaults.standard.bool(forKey: "debugFrames") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) { [weak self] in self?.showPopover() }
+        }
     }
 
     private var tickCount = 0
@@ -107,9 +113,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSPopoverDelegate {
     private func showPopover() {
         guard let button = item.button else { return }
         clock.now = Date()
+        if let view = popover.contentViewController?.view {
+            view.layoutSubtreeIfNeeded()
+            popover.contentSize = view.fittingSize // open at the real size, not NSPopover's default
+        }
         NSApp.activate()
         popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         popover.contentViewController?.view.window?.makeKey()
+        if UserDefaults.standard.bool(forKey: "debugFrames") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
+                NSLog("PomoNotes frames: button=\(String(describing: button.window?.frame)) popover=\(String(describing: self?.popover.contentViewController?.view.window?.frame)) content=\(String(describing: self?.popover.contentSize)) screen=\(String(describing: button.window?.screen?.frame))")
+            }
+        }
     }
 
     /// Drag the popover away from the menu bar to keep it open as a floating notes window.
