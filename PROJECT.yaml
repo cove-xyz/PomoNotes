@@ -1,0 +1,10 @@
+# Declared metadata. Volatile state (last deploy, cron status, git drift)
+# is probed live by ~/Coding/_meta/coding-status — never recorded here.
+name: PomoNotes
+owner: cove-xyz
+status: live
+purpose: Menu bar focus timer with a running notes log and weekly review
+stack: Swift (AppKit + SwiftUI), built with Command Line Tools via build.sh
+runs: ~/Applications/PomoNotes.app (login item via SMAppService)
+outputs:
+  - ~/Library/Application Support/PomoNotes/data.json (sessions; active.json = session in progress)
