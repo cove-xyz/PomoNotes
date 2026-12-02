@@ -3,6 +3,13 @@
 A focus timer that lives in the menu bar and keeps a log of what you did in
 each session.
 
+<p>
+  <img src="docs/running.png" width="330" alt="A focus session in progress, with notes">
+  <img src="docs/week.png" width="330" alt="Weekly review: a bar per day and every session's notes">
+</p>
+
+Native Swift (AppKit + SwiftUI), no dependencies, built with the Command Line Tools.
+
 - **Click the ring (or press ⌃⌥P anywhere), then Start Focus.** A ring fills in
   the menu bar and the countdown sits beside it. When you reach the focus
   length, it keeps counting up in red. Nothing beeps.
@@ -28,3 +35,7 @@ it to Login Items. Turn that off in the ⋯ menu.
 
 Data lives in `~/Library/Application Support/PomoNotes/data.json`, in the
 same format as v1.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

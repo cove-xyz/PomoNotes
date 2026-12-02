@@ -16,7 +16,7 @@ enum Snapshot {
 
         render(PopoverView(store: store, clock: clock, openWeek: {}), size: nil, to: out.appendingPathComponent("idle.png"))
         store.start(at: Date().addingTimeInterval(-17 * 60 - 42))
-        store.setNotes("- reconciled Meow vs NetSuite cash\n- chasing the B2C2 settlement gap")
+        store.setNotes("- drafted the API migration plan\n- reviewed two PRs")
         clock.now = Date()
         render(PopoverView(store: store, clock: clock, openWeek: {}), size: nil, to: out.appendingPathComponent("running.png"))
         store.discard()
